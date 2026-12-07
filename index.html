@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moderne Zahlungsarten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: klar, freundlich-sachlich, für 15–16-Jährige; Lernwerkstatt statt Werbeprospekt.
+   IDEA: die Seite verhält sich wie ein Girokonto mit Kontoauszug – jede Zahlung, die man ausprobiert, wird gebucht.
+   PICTURE: oben ein großer, lebendiger Kontoauszug (Bon-Papier), später der echte Überweisungsträger zum Ausfüllen.
+   COLOUR and TYPE: Ultramarin #2438c4 als Bandfarbe, Papierweiß, Tinte #14181f, Akzent Belegrot #d9373f; Archivo + IBM Plex Sans + Plex Mono für Belege.
+   LAYOUT: Stationen untereinander, oben eine scrollbare Stationsleiste; Werkzeuge stehen oben in jeder Station. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#0d1020);--paper:light-dark(#ffffff,#171b2e);--ink:light-dark(#14181f,#e9ecf6);--mute:light-dark(#566170,#a3abc2);--line:light-dark(#d9dde8,#2c3350);--blue:light-dark(#2438c4,#7d8cff);--band:light-dark(#2438c4,#1a2470);--red:light-dark(#d9373f,#ff7378);--ok:light-dark(#127a4a,#5fd39a);--warn:light-dark(#9a5b00,#ffc062);--soft:light-dark(#eef0fb,#1f2540);--form:light-dark(#fff3f1,#2a1b22);--formline:light-dark(#e3a29d,#8b4a50)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:20px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mute);max-width:68ch;margin:0 0 1.2em}
+button,select,input{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--blue)}.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--soft);font-size:13px;font-weight:600}
+.okc{color:var(--ok)}.badc{color:var(--red)}.warnc{color:var(--warn)}
+.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{background:var(--band);color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,5.4vw,56px);color:#fff}
+.hero p{color:#dfe3ff;max-width:56ch;font-size:17px}
+.hero .meta{font-size:14px;color:#c3c9ff}
+.bon{background:#fff;color:#14181f;border-radius:6px;padding:18px 18px 26px;box-shadow:0 18px 40px rgba(0,0,30,.35);font-family:"IBM Plex Mono",monospace;font-size:14px;position:relative;
+  -webkit-mask:radial-gradient(circle 7px at 50% 100%,transparent 6.5px,#000 7px) 0 0/18px 100% repeat-x;mask:radial-gradient(circle 7px at 50% 100%,transparent 6.5px,#000 7px) 0 0/18px 100% repeat-x}
+.bon h3{font-family:Archivo,sans-serif;font-size:17px;margin:0}
+.bon .sub{color:#566170;font-size:12px;margin-bottom:10px}
+.bon .row{display:grid;grid-template-columns:4.4em minmax(0,1fr) auto;gap:8px;padding:5px 0;border-top:1px dashed #c9cede}
+.bon .row .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bon .row .b{text-align:right;white-space:nowrap}.neg{color:#c0262e}.pos{color:#127a4a}
+.bon .sum{display:flex;justify-content:space-between;border-top:2px solid #14181f;margin-top:6px;padding-top:8px;font-weight:600;font-size:16px}
+.bon .new{animation:flash 1.4s ease}
+@keyframes flash{from{background:#ffe9a8}to{background:transparent}}
+nav.st{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav.st .scroll{display:flex;gap:6px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav.st a{flex:none;padding:10px 14px;border-radius:9px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;white-space:nowrap}
+nav.st a:hover,nav.st a.on{background:var(--soft);color:var(--blue)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top band" id="start">
+ <div class="wrap hero">
+  <div>
+   <p class="meta">Wirtschaft und Recht · Jahrgangsstufe 10 · Lernbereich 1</p>
+   <h1>Bar, Karte, Handy, Überweisung – wie zahle ich klug?</h1>
+   <p>Du hast hier ein Übungs-Girokonto mit 350,00 €. Probier die Zahlungsarten aus: Jede Zahlung landet rechts auf deinem Kontoauszug. Am Ende kannst du für jede Situation begründen, welche Zahlungsart passt.</p>
+   <p class="meta">Alle Namen, Konten und IBANs auf dieser Seite sind erfunden. Es wird nichts gespeichert oder gesendet.</p>
+  </div>
+  <div class="bon" aria-live="polite">
+   <h3>Kontoauszug · Jugendgirokonto</h3>
+   <div class="sub">Musterbank · IBAN DE39 9999 9999 0012 3456 78</div>
+   <div id="ledger"></div>
+   <div class="sum"><span>Kontostand</span><span id="saldo">350,00 €</span></div>
+  </div>
+ </div>
+</header>
+<nav class="st" aria-label="Stationen"><div class="scroll" id="navrow">
+ <a href="#situationen">1 Situationen</a><a href="#lexikon">2 Zahlungsarten</a><a href="#ausprobieren">3 Ausprobieren</a><a href="#ueberweisung">4 Überweisungsträger</a><a href="#kontoauszug">5 Kontoauszug prüfen</a><a href="#kriterien">6 Entscheidungsmatrix</a><a href="#quiz">7 Quiz</a>
+</div></nav>
+
+<style>
+.sit{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.sit .card{display:flex;flex-direction:column;gap:10px}
+.sit .num{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-family:Archivo}
+.sit .hd{display:flex;gap:10px;align-items:center}.sit h3{margin:0;font-size:18px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{min-height:40px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:15px}
+.opt.sel{border-color:var(--blue);background:var(--soft);color:var(--blue);font-weight:600}
+.fb{font-size:15px;border-left:4px solid var(--blue);padding:6px 10px;background:var(--soft);border-radius:0 8px 8px 0}
+.fb:empty{display:none}
+</style>
+<section class="band" id="situationen"><div class="wrap">
+ <h2>Station 1: Sechs Situationen – wie würdest du zahlen?</h2>
+ <p class="lead">Die Situationen passen zu den Bildern M1 aus dem Buch. Wähle für jede Situation die Zahlungsart, die du nehmen würdest. Danach bekommst du eine Rückmeldung mit den Kriterien, die hier wichtig sind. Es gibt oft mehr als eine gute Lösung – entscheidend ist die Begründung.</p>
+ <div class="sit" id="sitgrid"></div>
+ <p class="lead" style="margin-top:16px" id="sitsum"></p>
+</div></section>
+
+<style>
+.lex{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px}
+.lexlist{display:flex;flex-direction:column;gap:4px}
+.lexlist button{text-align:left;min-height:44px;padding:8px 12px;border-radius:9px;border:0;background:transparent;color:var(--ink);cursor:pointer;font-size:15px}
+.lexlist button.on{background:var(--blue);color:#fff;font-weight:600}
+.lexlist .grp{font-size:13px;color:var(--mute);margin:10px 12px 2px;font-weight:600}
+.lexbody h3{font-size:26px}
+.lexbody .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.lexbody ul{margin:.3em 0;padding-left:1.2em}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.flow span{background:var(--soft);padding:8px 12px;border-radius:9px;font-weight:600;font-size:14px}.flow i{font-style:normal;color:var(--mute)}
+.rate{display:grid;grid-template-columns:9em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.rate .bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}.rate .bar b{display:block;height:100%;background:var(--blue)}
+@media(max-width:700px){.lex{grid-template-columns:minmax(0,1fr)}.lexlist{flex-direction:row;overflow-x:auto}.lexlist .grp{display:none}.lexlist button{flex:none}.lexbody .two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="lexikon" style="background:var(--paper)"><div class="wrap">
+ <h2>Station 2: Die Zahlungsarten im Überblick</h2>
+ <p class="lead">Wähle links eine Zahlungsart. Achte besonders auf zwei Fragen: <b>Wer löst die Zahlung aus?</b> Und <b>wann wird mein Konto belastet?</b> Die Balken zeigen eine typische Einschätzung (1 = schwach, 5 = stark) – du darfst anderer Meinung sein, wenn du es begründest.</p>
+ <div class="lex"><div class="lexlist" id="lexlist" role="tablist"></div><div class="lexbody card" id="lexbody"></div></div>
+</div></section>
+
+<style>
+.sim{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.sim .card h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.screen{margin-top:10px;border-radius:12px;background:var(--soft);padding:14px;min-height:150px}
+.terminal{display:grid;grid-template-columns:repeat(3,52px);gap:6px;margin-top:8px}
+.terminal button{height:44px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-weight:600;cursor:pointer}
+.disp{font-family:"IBM Plex Mono",monospace;background:#1c2a22;color:#b9f5cf;padding:10px;border-radius:8px;min-height:48px;font-size:15px}
+.phone{width:120px;height:200px;border-radius:22px;border:6px solid var(--ink);margin:6px auto;display:grid;place-items:center;text-align:center;font-size:13px;padding:8px;cursor:pointer;background:var(--paper);transition:transform .4s}
+.phone.tap{transform:translateX(40px) rotate(-8deg)}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.choice{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.choice label{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:9px;cursor:pointer;background:var(--paper)}
+.choice input{margin-top:4px;width:18px;height:18px}
+.note{font-size:14px;color:var(--mute)}
+</style>
+<section class="band" id="ausprobieren"><div class="wrap">
+ <h2>Station 3: Ausprobieren – Zahlungen simulieren</h2>
+ <p class="lead">Jede Simulation bucht auf deinem Übungskonto. Beobachte den Kontoauszug oben: Wann wird abgebucht – sofort, später oder gar nicht vom Girokonto?</p>
+ <div class="sim">
+  <div class="card"><h3>Karte an der Kasse <span class="pill">Girocard</span></h3>
+   <p class="note">Bäckerei: 4,60 € oder Sportgeschäft: 64,90 €. Bis 50 € geht kontaktlos meist ohne PIN, darüber verlangt das Terminal die PIN.</p>
+   <div class="row2"><button class="btn ghost" data-amt="4.60">Brezen &amp; Saft 4,60 €</button><button class="btn ghost" data-amt="64.90">Laufschuhe 64,90 €</button></div>
+   <div class="screen"><div class="disp" id="tdisp">Betrag wählen …</div>
+    <div class="terminal" id="tpad"></div>
+    <p class="note" id="tnote">Übungs-PIN: 1234 (eine echte PIN gibst du niemandem weiter!)</p></div>
+  </div>
+  <div class="card"><h3>Mit dem Smartphone <span class="pill">Mobile Payment</span></h3>
+   <p class="note">Mensa: 3,90 €. Die Karte ist im Wallet des Handys hinterlegt. Bezahlt wird per NFC; freigegeben wird mit Fingerabdruck, Gesicht oder Handy-PIN.</p>
+   <div class="screen"><div class="phone" id="phone" role="button" tabindex="0">Handy ans Terminal halten (antippen)</div><p class="note" id="pnote" aria-live="polite"></p></div>
+  </div>
+  <div class="card"><h3>Online-Shop <span class="pill">Checkout</span></h3>
+   <p class="note">Kopfhörer für 79,99 € inkl. Versand. Wie willst du zahlen?</p>
+   <div class="choice" id="shopc"></div>
+   <button class="btn" id="shopgo" style="margin-top:10px">Kostenpflichtig bestellen</button>
+   <div class="screen" id="shopres" aria-live="polite"><span class="note">Noch keine Bestellung.</span></div>
+  </div>
+  <div class="card"><h3>Lastschrift <span class="pill">SEPA-Mandat</span></h3>
+   <p class="note">Fitnessstudio-Vertrag, 19,90 € im Monat. Mit dem Mandat erlaubst du dem Studio, den Betrag von deinem Konto einzuziehen.</p>
+   <div class="row2"><button class="btn ghost" id="mand">Mandat unterschreiben</button><button class="btn ghost" id="ldeb" disabled>Monat vergeht</button><button class="btn ghost" id="lret" disabled>Letzte Lastschrift zurückgeben</button></div>
+   <div class="screen" id="lres" aria-live="polite"><span class="note">Noch kein Mandat erteilt.</span></div>
+  </div>
+  <div class="card"><h3>Dauerauftrag <span class="pill">regelmäßig, gleicher Betrag</span></h3>
+   <p class="note">Du willst jeden Monat einen festen Betrag auf dein Sparkonto legen. Den Auftrag erteilst du deiner Bank – du selbst löst also aus.</p>
+   <label>Betrag pro Monat: <select id="dbetrag"><option>10</option><option selected>25</option><option>40</option></select> €</label>
+   <div class="row2"><button class="btn ghost" id="dset">Dauerauftrag einrichten</button><button class="btn ghost" id="drun" disabled>Monat vergeht</button></div>
+   <div class="screen" id="dres" aria-live="polite"><span class="note">Kein Dauerauftrag.</span></div>
+  </div>
+  <div class="card"><h3>Echtzeitüberweisung <span class="pill">Instant Payment</span></h3>
+   <p class="note">Du schuldest deinem Freund 12 € fürs Kino. Seit Oktober 2025 muss jede Bank im Euroraum Echtzeitüberweisungen anbieten – nicht teurer als eine normale Überweisung. Vorher prüft die Bank, ob Name und IBAN zusammenpassen.</p>
+   <label>Empfängername: <input id="rtname" value="Tim Becker" style="width:100%;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)"></label>
+   <p class="note mono">IBAN: DE34 9999 9999 0055 5007 77 (Kontoinhaber laut Bank: Tim Becker)</p>
+   <button class="btn" id="rtgo">12,00 € sofort senden</button>
+   <div class="screen" id="rtres" aria-live="polite"><span class="note">Tipp: Probier auch einen falschen Namen aus, z. B. „Tom Bäcker“ oder „Lisa Maier“.</span></div>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.ue{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+.rech{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px;font-size:14px}
+.rech h3{font-size:17px}.rech table{width:100%;border-collapse:collapse;margin:8px 0}.rech td{padding:3px 0;vertical-align:top}.rech td:last-child{text-align:right;white-space:nowrap}
+.form{background:var(--form);border:2px solid var(--formline);border-radius:4px;padding:14px;color:var(--ink)}
+.form .fh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-bottom:2px solid var(--formline);padding-bottom:6px;margin-bottom:8px}
+.form .fh b{font-family:Archivo;font-size:20px;color:var(--red)}
+.fld{margin:7px 0}.fld>span{display:block;font-size:12px;color:var(--mute);line-height:1.3}
+.boxes{width:100%;font-family:"IBM Plex Mono",monospace;font-size:16px;text-transform:uppercase;letter-spacing:.32em;padding:6px 0 6px .16em;border:0;border-bottom:2px solid var(--formline);border-radius:0;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(1ch + .32em - 1px),var(--formline) calc(1ch + .32em - 1px) calc(1ch + .32em));background-color:light-dark(#fff,#1d1418);color:var(--ink)}
+.boxes.bad{outline:2px solid var(--red)}.boxes.good{outline:2px solid var(--ok)}
+.fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,11em);gap:10px}
+.sig{font-family:"Brush Script MT","Segoe Script",cursive;font-size:24px;text-transform:none;letter-spacing:0;background:light-dark(#fff,#1d1418)}
+.res li{margin:4px 0}
+.vop{margin-top:12px;padding:12px;border-radius:10px;border:2px solid var(--line)}
+@media(max-width:760px){.ue{grid-template-columns:minmax(0,1fr)}.fg{grid-template-columns:minmax(0,1fr)}.boxes{letter-spacing:.15em;font-size:15px;background:none;background-color:light-dark(#fff,#1d1418)}}
+</style>
+<section class="band" id="ueberweisung" style="background:var(--paper)"><div class="wrap">
+ <h2>Station 4: Die klassische Überweisung auf Papier</h2>
+ <p class="lead"><b>Aufgabe:</b> Du fährst mit der Klasse ins Skilager. Links siehst du die Rechnung des Schullandheims. Bezahle sie von deinem Jugendkonto mit dem Überweisungsträger rechts. Schreibe so, wie es auf dem Papierformular verlangt ist: ein Zeichen pro Kästchen, höchstens 27 Zeichen pro Namenszeile. Klicke dann auf „Bei der Bank abgeben“.</p>
+ <div class="ue">
+  <div class="rech">
+   <h3>Schullandheim Alpenblick</h3>
+   <div class="note">Bergstraße 12 · 83471 Schönau (fiktiv)</div>
+   <p><b>Rechnung Nr. SLH-2027-0315</b><br>Skikurs Klasse 10A, 18.–22.01.2027</p>
+   <table><tr><td>Unterkunft &amp; Verpflegung, 4 Nächte</td><td>132,00 €</td></tr><tr><td>Skipass &amp; Kurs</td><td>57,00 €</td></tr><tr><td><b>Zu zahlen</b></td><td><b>189,00 €</b></td></tr></table>
+   <p>Bitte überweisen Sie bis <b>15.12.2026</b> auf unser Konto:<br><span class="mono">Kontoinhaber: Schullandheim Alpenblick<br>IBAN: DE10 9999 9999 0004 7118 15<br>BIC: MUSTDEM1XXX</span></p>
+   <p>Verwendungszweck: Rechnungsnummer und Name der Schülerin / des Schülers.</p>
+   <hr>
+   <p class="note">Deine Bankkarte: <span class="mono">IBAN DE39 9999 9999 0012 3456 78</span><br>Kontoinhaber: dein Name (erfunden ist auch okay).</p>
+  </div>
+  <form class="form" id="uform" autocomplete="off" novalidate>
+   <div class="fh"><b>SEPA-Überweisung</b><span class="note">Musterbank · Für Überweisungen in Deutschland und in andere EU-/EWR-Staaten in Euro</span></div>
+   <div class="fld"><span>Angaben zum Zahlungsempfänger: Name, Vorname/Firma (max. 27 Stellen)</span><input class="boxes" id="f_emp" maxlength="27"></div>
+   <div class="fld"><span>IBAN</span><input class="boxes" id="f_iban" maxlength="27" inputmode="text"></div>
+   <div class="fld"><span>BIC des Kreditinstituts (8 oder 11 Stellen) – bei Überweisungen im SEPA-Raum freiwillig</span><input class="boxes" id="f_bic" maxlength="11"></div>
+   <div class="fg"><div class="fld"><span>Kunden-Referenznummer – Verwendungszweck (Zeile 1)</span><input class="boxes" id="f_vz1" maxlength="27"></div>
+    <div class="fld"><span>Betrag: Euro, Cent</span><input class="boxes" id="f_betrag" maxlength="10" inputmode="decimal" placeholder="0,00"></div></div>
+   <div class="fld"><span>noch Verwendungszweck (Zeile 2)</span><input class="boxes" id="f_vz2" maxlength="27"></div>
+   <div class="fld"><span>Angaben zum Kontoinhaber/Zahler: Name, Vorname/Firma, Ort (max. 27 Stellen)</span><input class="boxes" id="f_kin" maxlength="27"></div>
+   <div class="fld"><span>IBAN des Kontoinhabers</span><input class="boxes" id="f_iban2" maxlength="27"></div>
+   <div class="fg"><div class="fld"><span>Datum</span><input class="boxes" id="f_dat" maxlength="10" placeholder="TT.MM.JJJJ"></div><div class="fld"><span>Unterschrift(en)</span><input class="boxes sig" id="f_sig" maxlength="30"></div></div>
+   <div class="row2"><button class="btn" type="submit">Bei der Bank abgeben</button><button class="btn ghost" type="button" id="ureset">Neues Formular</button><button class="btn ghost" type="button" id="uhelp">Hilfe anzeigen</button></div>
+   <div id="uhelpbox" class="fb" hidden></div>
+   <div id="ures" aria-live="polite"></div>
+  </form>
+ </div>
+ <div class="card" style="margin-top:18px">
+  <h3>Gut zu wissen: Papier oder Online-Banking?</h3>
+  <ul>
+   <li>Bei der <b>Überweisung</b> löst der Zahler die Zahlung aus. Die Bank bucht das Geld von deinem Konto ab und schreibt es dem Empfänger gut – eine normale SEPA-Überweisung braucht höchstens einen Bankarbeitstag (beleglos), auf Papier einen Tag länger.</li>
+   <li>Viele Banken verlangen für Papierüberweisungen ein Entgelt; Online-Banking und Banking-App sind meist kostenlos und werden mit einer TAN freigegeben.</li>
+   <li>Seit dem 9. Oktober 2025 gleicht die Bank vor jeder Euro-Überweisung Name und IBAN ab (<b>Empfängerüberprüfung</b>). Ausnahme: Ein Papierbeleg, der nur in den Briefkasten der Bank geworfen wird – dann kann man nicht vorher gewarnt werden.</li>
+   <li>Eine ausgeführte Überweisung kann man nicht einfach zurückholen. Deshalb vorher genau prüfen!</li>
+  </ul>
+ </div>
+</div></section>
+
+<style>
+.ka{width:100%;border-collapse:collapse;font-size:15px;background:var(--paper)}
+.ka th,.ka td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ka td.b{text-align:right;white-space:nowrap;font-family:"IBM Plex Mono",monospace}
+.ka tr.flag{background:light-dark(#fff1e0,#3a2a12)}
+.ka input{width:22px;height:22px}
+.ka tr.right td:first-child{box-shadow:inset 4px 0 var(--ok)}.ka tr.wrong td:first-child{box-shadow:inset 4px 0 var(--red)}
+.why{font-size:14px;color:var(--mute);margin-top:4px}
+</style>
+<section class="band" id="kontoauszug"><div class="wrap">
+ <h2>Station 5: Kontoauszug prüfen – wer zahlt bargeldlos, muss kontrollieren</h2>
+ <p class="lead">So sah das Konto von Sam (16) im November aus. Sam hat ein Handy-Abo, ein Musik-Streaming-Abo und bekommt Taschengeld per Dauerauftrag. Kreuze alle Buchungen an, die Sam bei der Bank oder beim Händler klären sollte. Dann auf „Prüfen“ klicken.</p>
+ <div class="scroll"><table class="ka stack" id="katab"><thead><tr><th>Klären?</th><th>Datum</th><th>Buchung</th><th>Art</th><th class="b">Betrag</th></tr></thead><tbody></tbody></table></div>
+ <div class="row2"><button class="btn" id="kacheck">Prüfen</button><button class="btn ghost" id="kareset">Zurücksetzen</button></div>
+ <div id="kares" class="card" style="margin-top:14px" hidden aria-live="polite"></div>
+</div></section>
+
+<style>
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:start}
+.sl{display:grid;grid-template-columns:10em minmax(0,1fr) 1.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.sl input{width:100%;accent-color:var(--blue);height:28px}
+.rank .r{display:grid;grid-template-columns:11em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:7px 0;font-size:15px}
+.rank .bar{height:22px;border-radius:6px;background:var(--soft);overflow:hidden}.rank .bar b{display:block;height:100%;background:var(--blue);transition:width .4s}
+.rank .r:first-child .bar b{background:var(--red)}.rank .r .v{text-align:right;font-family:"IBM Plex Mono",monospace}
+@media(max-width:760px){.mx{grid-template-columns:minmax(0,1fr)}.rank .r{grid-template-columns:8em minmax(0,1fr) 3em}.sl{grid-template-columns:7.5em minmax(0,1fr) 1.5em}}
+</style>
+<section class="band" id="kriterien" style="background:var(--paper)"><div class="wrap">
+ <h2>Station 6: Entscheidungsmatrix – welche Zahlungsart passt zu mir?</h2>
+ <p class="lead">Wähle eine Situation und gewichte die Kriterien (0 = egal, 5 = sehr wichtig). Die Rangliste rechnet: Gewicht × Bewertung, aufsummiert und in Prozent der höchstmöglichen Punktzahl. Die Bewertungen der Zahlungsarten stehen in Station 2 – sie sind eine Einschätzung, keine Wahrheit.</p>
+ <div class="mx">
+  <div class="card"><label>Situation: <select id="mxsit" style="min-height:44px;width:100%;margin:6px 0 10px"></select></label><div id="sliders"></div></div>
+  <div class="card"><h3>Ergebnis</h3><div class="rank" id="rank"></div><p class="note" id="mxnote"></p></div>
+ </div>
+</div></section>
+
+<style>
+.qz{max-width:760px}
+.qz .q{font-weight:600;font-size:18px;margin:6px 0 10px}
+.qz .a{display:block;width:100%;text-align:left;min-height:48px;margin:6px 0;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.qz .a.r{border-color:var(--ok);background:light-dark(#e6f6ee,#123526)}.qz .a.w{border-color:var(--red);background:light-dark(#fdeaea,#3a1619)}
+.prog{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-bottom:12px}.prog b{display:block;height:100%;background:var(--blue)}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mute)}
+</style>
+<section class="band" id="quiz"><div class="wrap">
+ <h2>Station 7: Quiz – kennst du dich aus?</h2>
+ <div class="card qz" id="qz"></div>
+</div></section>
+<footer><div class="wrap">Stand der Informationen: Dezember 2026. Quellen u. a.: Deutsche Bundesbank, „Zahlungsverhalten in Deutschland 2025“ (17.06.2026); Verbraucherzentrale zur Empfängerüberprüfung (Okt. 2025); EZB zum digitalen Euro; Europäisches Verbraucherzentrum zu „Buy now, pay later“ (Okt. 2026). Die Bewertungen der Zahlungsarten sind didaktische Einschätzungen, keine Empfehlungen für bestimmte Anbieter.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const eur=v=>(v<0?'−':'')+Math.abs(v).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' €';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- Konto ---------- */
+let saldo=350, tag=1; const led=[{d:'01.12.',t:'Anfangsbestand (Taschengeld + Ferienjob)',b:350,info:true}];
+function book(t,b,art){tag=Math.min(tag+1,28);led.push({d:String(tag).padStart(2,'0')+'.12.',t:art?art+' · '+t:t,b});saldo+=b;drawLed(true)}
+function drawLed(flash){const L=led.slice(-6);$('#ledger').innerHTML=L.map((e,i)=>`<div class="row${flash&&i===L.length-1&&!e.info?' new':''}"><span>${e.d}</span><span class="t" title="${esc(e.t)}">${esc(e.t)}</span><span class="b ${e.b<0?'neg':'pos'}">${e.info?eur(e.b):(e.b>0?'+':'')+eur(e.b)}</span></div>`).join('');$('#saldo').textContent=eur(saldo);$('#saldo').className=saldo<0?'neg':''}
+drawLed();
+/* ---------- Kriterien & Zahlungsarten ---------- */
+const K=['Sicherheit','Kosten (günstig)','Schnelligkeit','Bequemlichkeit','Datenschutz','Akzeptanz','Ausgabenkontrolle','Käuferschutz'];
+const Z=[
+ {id:'bar',g:'Klassisch',n:'Bargeld',r:[3,5,4,3,5,4,5,1],aus:'Zahler übergibt Scheine und Münzen',bel:'Sofort – das Geld ist weg, sobald es den Geldbeutel verlässt',f:['Geld abheben','Zahlen an der Kasse','Händler hat das Geld'],plus:['gesetzliches Zahlungsmittel, fast überall angenommen','keine Datenspuren, volle Ausgabenkontrolle','funktioniert ohne Strom und Netz'],minus:['bei Verlust oder Diebstahl ist das Geld weg','nicht online nutzbar, große Beträge unpraktisch','manche Automaten, Selbstbedienungskassen und Busse nehmen es nicht mehr']},
+ {id:'giro',g:'Klassisch',n:'Girocard / Debitkarte',r:[4,4,5,5,2,5,3,2],aus:'Zahler steckt oder hält die Karte ans Terminal',bel:'Sofort bzw. nach 1–2 Tagen direkt vom Girokonto',f:['Karte ans Terminal','PIN oder kontaktlos','Abbuchung vom Girokonto'],plus:['schnell, in Deutschland fast überall akzeptiert','PIN-Schutz, kontaktlos bis 50 € meist ohne PIN','nur vorhandenes Guthaben (plus Dispo) nutzbar'],minus:['Girocard allein ist online und im Ausland nur eingeschränkt nutzbar (Debitkarten von Visa/Mastercard gehen dort)','bei Kartenverlust sofort sperren lassen: Sperr-Notruf 116 116','Bank sieht, wo du einkaufst']},
+ {id:'kk',g:'Klassisch',n:'Kreditkarte',r:[4,3,5,5,2,5,2,4],aus:'Zahler zeigt Karte bzw. gibt Kartendaten ein',bel:'Gesammelt einmal im Monat (Abrechnung) – der Händler bekommt sein Geld trotzdem gleich',f:['Karte/Daten eingeben','Freigabe (3-D Secure in der App)','Monatsabrechnung'],plus:['weltweit akzeptiert, Standard bei Hotels, Mietwagen, vielen Online-Shops','Rückbuchung (Chargeback) bei Betrug oder Nichtlieferung möglich','echte Kreditkarten oft erst ab 18; für Jugendliche gibt es Prepaid- oder Debitkarten'],minus:['Kreditrahmen verführt zum Geldausgeben, „Teilzahlung“ ist teuer','Kartendaten können ausgespäht werden (Phishing)','ggf. Jahresgebühr und Auslandsgebühren']},
+ {id:'ueb',g:'Klassisch',n:'Überweisung',r:[4,4,3,3,3,4,4,1],aus:'Zahler beauftragt seine Bank (Papierformular, Online-Banking, App)',bel:'Sofort bei Ausführung; Empfänger hat das Geld spätestens am nächsten Bankarbeitstag',f:['Zahler füllt Auftrag aus','Bank prüft Name + IBAN','Gutschrift beim Empfänger'],plus:['Zahler behält die Kontrolle über Zeitpunkt und Betrag','Empfängerüberprüfung warnt bei falschem Namen','online meist kostenlos'],minus:['einmal ausgeführt kaum zurückzuholen','langsamer als Karte (außer Echtzeit)','Papierüberweisung kostet bei vielen Banken Gebühren']},
+ {id:'echt',g:'Klassisch',n:'Echtzeitüberweisung',r:[3,4,5,4,3,3,4,1],aus:'Zahler',bel:'Innerhalb von höchstens 10 Sekunden, rund um die Uhr',f:['Auftrag in der App','Name-IBAN-Check + TAN','Geld nach Sekunden da'],plus:['seit Okt. 2025 bei allen Banken im Euroraum, nicht teurer als normale Überweisung','Empfänger sieht das Geld sofort (z. B. Gebrauchtkauf bei Abholung)'],minus:['praktisch nicht zu stoppen – Betrüger nutzen das gern','Limits pro Überweisung möglich']},
+ {id:'dauer',g:'Klassisch',n:'Dauerauftrag',r:[4,5,3,5,3,3,4,1],aus:'Zahler erteilt seiner Bank einmal den Auftrag',bel:'Regelmäßig zum festen Termin, immer gleicher Betrag',f:['Auftrag einmal einrichten','Bank führt regelmäßig aus','gleicher Betrag, fester Termin'],plus:['ideal für gleichbleibende Beträge: Miete, Taschengeld, Sparrate','man vergisst keine Zahlung'],minus:['bei Betragsänderung muss man selbst ändern','Konto muss zum Termin gedeckt sein']},
+ {id:'last',g:'Klassisch',n:'SEPA-Lastschrift',r:[3,5,3,5,3,4,2,3],aus:'Zahlungsempfänger zieht ein – nach deiner Erlaubnis (Mandat)',bel:'Zum Fälligkeitstag, den der Empfänger vorher ankündigt',f:['Zahler erteilt Mandat','Empfänger zieht Betrag ein','Rückgabe binnen 8 Wochen möglich'],plus:['bequem bei regelmäßigen Zahlungen mit wechselnden Beträgen (Strom, Handy, Verein)','autorisierte Lastschrift 8 Wochen ohne Grund zurückgebbar, nicht autorisierte bis 13 Monate'],minus:['Betrüger können mit fremder IBAN Lastschriften einziehen (Fall Deutschlandticket)','man gibt die Kontrolle über den Zeitpunkt ab → Kontoauszug prüfen!','Rücklastschrift kann Gebühren und Ärger mit dem Vertragspartner bringen']},
+ {id:'mob',g:'Digital',n:'Mobile Payment (Handy/Uhr)',r:[4,4,5,5,2,4,3,2],aus:'Zahler hält Handy oder Smartwatch ans Terminal (NFC)',bel:'Über die hinterlegte Karte – sofort (Debitkarte) oder monatlich (Kreditkarte)',f:['Karte im Wallet','Handy ans Terminal + Fingerabdruck','Belastung über die Karte'],plus:['sehr schnell, Karte muss nicht dabei sein','Freigabe per Biometrie; Händler sieht nicht die echte Kartennummer (Token)'],minus:['Akku leer = kein Geld','Handy-Hersteller, Bank und Kartenanbieter erhalten Zahlungsdaten','nicht jede Bank/Karte unterstützt jedes Wallet']},
+ {id:'online',g:'Digital',n:'Online-Bezahldienst (PayPal, Wero)',r:[4,4,5,5,2,4,3,4],aus:'Zahler gibt die Zahlung im Konto des Dienstes oder in der Banking-App frei',bel:'Sofort (Guthaben, Bankkonto) bzw. per Lastschrift/Karte im Hintergrund',f:['Dienst im Checkout wählen','Freigabe in App','Händler wird sofort informiert'],plus:['Shop erfährt keine Bank- oder Kartendaten','Käuferschutz (PayPal; bei Wero teils, z. B. optional bei Sparkassen seit Nov. 2026)','Wero: europäisch, direkt vom Girokonto, auch Geld an Freunde senden'],minus:['Konto beim Anbieter nötig, Mindestalter oft 18','Anbieter sammelt Daten über Einkäufe','Phishing-Mails im Namen der Dienste']},
+ {id:'rech',g:'Digital',n:'Kauf auf Rechnung',r:[5,5,2,4,3,3,3,5],aus:'Zahler – erst nach Erhalt der Ware (meist per Überweisung)',bel:'Erst wenn du die Rechnung bezahlst, i. d. R. innerhalb von 14–30 Tagen',f:['bestellen','Ware prüfen','danach überweisen'],plus:['für Käufer am sichersten: erst Ware, dann Geld','Rücksendung ohne Geld-Zurückholen'],minus:['Shop prüft vorher deine Bonität; nicht jeder bekommt Rechnungskauf','Frist vergessen → Mahngebühren, Schufa-Eintrag möglich']},
+ {id:'bnpl',g:'Digital',n:'Buy now, pay later (Raten)',r:[3,2,4,5,2,3,1,3],aus:'Anbieter zahlt den Händler, du zahlst den Anbieter später oder in Raten',bel:'Später oder in Raten; der Händler hat sein Geld sofort',f:['Ratenkauf wählen','Kreditwürdigkeitsprüfung','Raten werden abgebucht'],plus:['Kauf sofort, Zahlung später – teils zinsfrei','seit 20.11.2026 als Verbraucherkredit geregelt: Kreditwürdigkeitsprüfung Pflicht, mehr Schutz'],minus:['viele kleine Raten → schnell der Überblick weg, Überschuldungsgefahr','Mahngebühren und Zinsen bei verpasster Rate','Konsum wird „schmerzlos“ – verhaltensökonomisch ein Kaufanreiz']},
+ {id:'vork',g:'Digital',n:'Vorkasse',r:[1,5,1,2,3,3,4,1],aus:'Zahler überweist vor dem Versand',bel:'Sofort – die Ware kommt erst danach',f:['bestellen','überweisen','Händler versendet'],plus:['für den Händler sicher, für dich ohne Gebühren'],minus:['du trägst das ganze Risiko: Fake-Shops verlangen oft nur Vorkasse','Lieferung verzögert sich']},
+ {id:'krypto',g:'Zukunft',n:'Kryptowerte (z. B. Bitcoin)',r:[1,2,3,2,4,1,2,1],aus:'Zahler sendet von seiner Wallet',bel:'Nach Bestätigung im Netzwerk',f:['Wallet','Transaktion senden','Netzwerk bestätigt'],plus:['ohne Bank weltweit übertragbar'],minus:['kein gesetzliches Zahlungsmittel, starke Kursschwankungen','Fehlüberweisung nicht rückgängig zu machen; Betrug häufig','im Alltag kaum akzeptiert']},
+ {id:'deur',g:'Zukunft',n:'Digitaler Euro (geplant)',r:[4,5,5,4,4,4,3,2],aus:'Zahler – mit App oder Karte; Herausgeber wäre die EZB',bel:'Sofort – wie digitales Bargeld',f:['digitale Geldbörse','zahlen online/offline','Zentralbankgeld'],plus:['wäre gesetzliches Zahlungsmittel wie Bargeld, auch offline nutzbar','europäische Alternative zu US-Kartenanbietern'],minus:['noch nicht beschlossen: EZB will 2029 bereit sein, wenn das EU-Gesetz kommt','Sorge um Privatsphäre und um Folgen für die Banken']}
+];
+const ZM=Object.fromEntries(Z.map(z=>[z.id,z]));
+/* Lexikon */
+let cur='bar';
+function drawLexList(){let g='',h='';Z.forEach(z=>{if(z.g!==g){g=z.g;h+=`<div class="grp">${g}</div>`}h+=`<button role="tab" aria-selected="${z.id===cur}" class="${z.id===cur?'on':''}" data-id="${z.id}">${z.n}</button>`});$('#lexlist').innerHTML=h}
+function drawLex(){const z=ZM[cur];$('#lexbody').innerHTML=`<h3>${z.n}</h3>
+ <div class="flow">${z.f.map(s=>`<span>${s}</span>`).join('<i>→</i>')}</div>
+ <p><b>Wer löst aus?</b> ${z.aus}<br><b>Wann wird belastet?</b> ${z.bel}</p>
+ <div class="two"><div><b class="okc">Vorteile</b><ul>${z.plus.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><b class="badc">Risiken / Nachteile</b><ul>${z.minus.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
+ <div style="margin-top:12px">${K.map((k,i)=>`<div class="rate"><span>${k}</span><span class="bar"><b style="width:${z.r[i]*20}%"></b></span><span class="mono">${z.r[i]}</span></div>`).join('')}</div>`}
+$('#lexlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.id;drawLexList();drawLex()});
+drawLexList();drawLex();
+/* ---------- Situationen ---------- */
+const S=[
+ {t:'Essen per Liefer-App bestellen',d:'Freitagabend, Pizza für vier über eine App, 38 €.',o:{bar:'Bar an der Tür geht oft – aber mit Wechselgeld und nur, wenn die App es anbietet.',online:'Passt gut: schnell, Restaurant sieht keine Kontodaten, Käuferschutz bei PayPal.',mob:'Sehr bequem in der App über das Wallet.',kk:'Möglich; achte auf eine sichere App und die Freigabe per 3-D Secure.',vork:'Unüblich – du zahlst, bevor geliefert wird.'},k:'Schnelligkeit, Bequemlichkeit, Sicherheit der Daten in der App'},
+ {t:'Wocheneinkauf an der Selbstbedienungskasse',d:'Elternteil mit Kleinkind, Einkauf für 72 €.',o:{giro:'Typisch: schnell, PIN-Schutz, sofort vom Konto – kein Hantieren mit Münzen.',mob:'Ebenso schnell, eine Hand bleibt fürs Kind frei.',bar:'Viele Self-Checkouts nehmen kein Bargeld – vorher prüfen.',kk:'Geht meist, in Deutschland aber seltener genutzt.',rech:'Im Laden nicht möglich.'},k:'Akzeptanz, Schnelligkeit, Bequemlichkeit'},
+ {t:'Schuhe online bestellen',d:'Neue Sneaker für 120 € bei einem Shop, den du noch nicht kennst.',o:{rech:'Am sichersten: erst anprobieren, dann zahlen. Rücksendung ohne Geld-Zurückholen.',online:'Gut: Käuferschutz, Shop erhält keine Bankdaten.',kk:'Möglich, Rückbuchung bei Problemen; Daten nur in seriösen Shops eingeben.',vork:'Riskant bei unbekanntem Shop – typisches Zeichen von Fake-Shops.',bnpl:'Verführt zu Käufen über dem Budget; seit 20.11.2026 mit Kreditwürdigkeitsprüfung.'},k:'Sicherheit / Käuferschutz, Rückerstattung, Vertrauen in den Händler'},
+ {t:'Mittagessen in der Mensa',d:'Tablett mit Essen für 4,50 €, die Schlange ist lang.',o:{bar:'Geht – aber Wechselgeld hält auf.',giro:'Schnell kontaktlos ohne PIN unter 50 €.',mob:'Sehr schnell; viele Mensen haben ein eigenes Kartensystem (Guthabenkarte).',kk:'Für kleine Beträge möglich, aber unüblich.'},k:'Schnelligkeit, kleine Beträge, Akzeptanz'},
+ {t:'Tanken bzw. E-Auto laden',d:'Volltanken für 85 € oder Ladesäule an der Raststätte.',o:{giro:'Klassisch an der Kasse oder Säule.',kk:'An Ladesäulen und Automaten oft die einfachste Lösung, auch im Ausland.',mob:'Kontaktlos an der Säule, schnell.',bar:'An der Kasse möglich, an Automaten-Säulen oft nicht.'},k:'Akzeptanz (Automat!), Schnelligkeit, internationale Nutzbarkeit'},
+ {t:'Neuwagen im Autohaus kaufen',d:'Ein Auto für 28.000 €, Abholung in drei Wochen.',o:{ueb:'Üblich: Überweisung nach Rechnung bzw. bei Übergabe – Betrag und Empfänger prüfen.',echt:'Gut bei Abholung: Händler sieht das Geld sofort. Aber: kaum rückholbar – nur beim seriösen Händler.',bar:'Große Bargeldbeträge sind unsicher; ab 10.000 € muss der Händler die Identität prüfen.',bnpl:'Ratenkauf/Finanzierung möglich – aber Kosten und Laufzeit genau vergleichen.',kk:'Kreditrahmen reicht dafür meist nicht.'},k:'Sicherheit, Kosten, Nachweisbarkeit, Betragsgröße'}
+];
+const sitSel={};
+function drawSit(){$('#sitgrid').innerHTML=S.map((s,i)=>`<div class="card"><div class="hd"><span class="num">${i+1}</span><h3>${s.t}</h3></div><div class="note">${s.d}</div><div class="opts">${Object.keys(s.o).map(id=>`<button class="opt${sitSel[i]===id?' sel':''}" data-s="${i}" data-id="${id}">${ZM[id].n.replace(/ \(.*\)/,'')}</button>`).join('')}</div><div class="fb">${sitSel[i]?esc(s.o[sitSel[i]])+'<br><b>Wichtige Kriterien hier:</b> '+s.k:''}</div></div>`).join('');
+ const n=Object.keys(sitSel).length;$('#sitsum').innerHTML=n===S.length?'<b>Alle sechs Situationen beurteilt.</b> Vergleiche deine Wahl mit deinem Nachbarn: Habt ihr dieselben Kriterien wichtig gefunden?':`${n} von ${S.length} Situationen beurteilt.`}
+$('#sitgrid').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;sitSel[b.dataset.s]=b.dataset.id;drawSit()});
+drawSit();
+/* ---------- Terminal ---------- */
+let tAmt=0,pin='';
+$('#tpad').innerHTML=[1,2,3,4,5,6,7,8,9,'C',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$$('[data-amt]').forEach(b=>b.addEventListener('click',()=>{tAmt=+b.dataset.amt;pin='';$('#tdisp').textContent=`Betrag ${eur(tAmt)} – Karte kontaktlos vorhalten …`;
+ setTimeout(()=>{if(tAmt<=50){$('#tdisp').textContent=`Kontaktlos – Zahlung erfolgt ✓`;book('Bäckerei Sonnenschein',-tAmt,'Girocard');tAmt=0;$('#tnote').textContent='Unter 50 € ohne PIN: bequem – aber ein gefundener Kartenbesitz reicht für kleine Beträge. Darum Verlust sofort sperren (116 116).'}else $('#tdisp').textContent=`${eur(tAmt)} · Bitte PIN eingeben: `},700)}));
+$('#tpad').addEventListener('click',e=>{const k=e.target.dataset.k;if(k===undefined||!tAmt)return;
+ if(k==='C'){pin=''}else if(k==='OK'){if(pin==='1234'){$('#tdisp').textContent='PIN korrekt – Zahlung erfolgt ✓';book('Sport Gipfelstürmer',-tAmt,'Girocard');tAmt=0;$('#tnote').textContent='Über 50 € fragt das Terminal die PIN ab. Die Abbuchung geht direkt vom Girokonto.';return}else{$('#tdisp').textContent='PIN falsch – nach 3 Fehlversuchen wird die Karte gesperrt.';pin='';return}}else if(pin.length<4)pin+=k;
+ $('#tdisp').textContent=`${eur(tAmt)} · PIN: ${'*'.repeat(pin.length)}`});
+/* ---------- Handy ---------- */
+let pstep=0;const ph=$('#phone');
+function phoneTap(){if(pstep===0){ph.classList.add('tap');ph.textContent='Bitte Fingerabdruck auflegen (antippen)';pstep=1}else{ph.classList.remove('tap');ph.textContent='Bezahlt ✓ 3,90 €';book('Mensa Aventinus',-3.9,'Mobile Payment');$('#pnote').textContent='Das Handy sendet nicht deine echte Kartennummer, sondern einen Ersatzcode (Token). Belastet wird die hinterlegte Karte. Ohne Akku keine Zahlung!';pstep=0;setTimeout(()=>{if(pstep===0)ph.textContent='Handy ans Terminal halten (antippen)'},2500)}}
+ph.addEventListener('click',phoneTap);ph.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();phoneTap()}});
+/* ---------- Shop ---------- */
+const SH=[['online','Online-Bezahldienst (PayPal / Wero)'],['kk','Kreditkarte / Debitkarte'],['rech','Kauf auf Rechnung (14 Tage)'],['bnpl','In 3 Raten zahlen (Buy now, pay later)'],['vork','Vorkasse per Überweisung']];
+$('#shopc').innerHTML=SH.map(([id,t],i)=>`<label><input type="radio" name="sh" value="${id}" ${i===0?'checked':''}><span>${t}</span></label>`).join('');
+let raten=0;
+$('#shopgo').addEventListener('click',()=>{const v=document.querySelector('[name=sh]:checked').value;let h='';
+ if(v==='online'){book('Kopfhörer · ShopX',-79.99,'Online-Bezahldienst');h='<b>Freigabe in der App</b> → Geld wird sofort abgebucht. Der Shop erhält keine Bankdaten. Kommt die Ware nicht, hilft der Käuferschutz des Dienstes (Antrag stellen).'}
+ if(v==='kk'){h='<b>3-D Secure:</b> Deine Bank-App fragt „Zahlung über 79,99 € an ShopX freigeben?“ → freigegeben. Auf dem Girokonto passiert erst etwas mit der <b>Monatsabrechnung</b> (bei einer Debitkarte sofort). Bei Nichtlieferung: Rückbuchung (Chargeback) bei der Bank beantragen.';setTimeout(()=>book('Kreditkartenabrechnung Dezember',-79.99,'Lastschrift'),900)}
+ if(v==='rech'){h='Die Ware kommt mit Rechnung. <b>Noch keine Abbuchung!</b> Du prüfst die Kopfhörer und überweist innerhalb von 14 Tagen. <button class="btn ghost" id="payrech" style="margin-top:8px">Rechnung jetzt überweisen</button>'}
+ if(v==='bnpl'){raten=3;h='Neu seit 20.11.2026: Der Anbieter muss vorher deine <b>Kreditwürdigkeit</b> prüfen – er fragt nach Einkommen und Ausgaben. Ratenplan: 3 × 26,66 € (+0,01 €). <button class="btn ghost" id="payrate" style="margin-top:8px">Nächste Rate (1 Monat später)</button><div class="note" style="margin-top:6px">Achtung: Jede offene Rate ist eine Schuld – viele kleine Raten summieren sich. Jugendliche unter 18 dürfen solche Kredite ohne Zustimmung der Eltern und des Familiengerichts nicht wirksam abschließen.</div>'}
+ if(v==='vork'){book('ShopX Bestellung 4711',-79.99,'Überweisung');h='Du hast <b>vor</b> der Lieferung bezahlt. Ist der Shop unseriös, ist das Geld meist weg – eine Überweisung kann man nicht zurückholen. Fake-Shop-Check der Verbraucherzentrale nutzen!'}
+ $('#shopres').innerHTML=h});
+$('#shopres').addEventListener('click',e=>{if(e.target.id==='payrech'){book('Rechnung ShopX R-2207',-79.99,'Überweisung');e.target.remove()}
+ if(e.target.id==='payrate'&&raten>0){book(`ShopX Rate ${4-raten}/3`,-(raten===1?26.67:26.66),'Ratenkauf');raten--;if(!raten)e.target.replaceWith('Alle Raten bezahlt.')}});
+/* ---------- Lastschrift ---------- */
+let lastL=0;
+$('#mand').addEventListener('click',()=>{$('#lres').innerHTML='Mandat erteilt an <b>FitBox Burghausen</b>, Gläubiger-ID DE98ZZZ09999999999 (fiktiv), Mandatsreferenz FB-0815. Ab jetzt zieht das Studio ein – <b>du musst nichts mehr tun</b>.';$('#ldeb').disabled=false;$('#mand').disabled=true});
+$('#ldeb').addEventListener('click',()=>{book('FitBox Burghausen Mitgliedsbeitrag',-19.9,'Lastschrift');lastL++;$('#lret').disabled=false;$('#lres').innerHTML=`Lastschrift Nr. ${lastL} eingezogen. Wichtig: Die Studio-IBAN steht im Kontoauszug, du hast nichts freigegeben – also regelmäßig kontrollieren!`});
+$('#lret').addEventListener('click',()=>{book('Rückgabe Lastschrift FitBox',19.9,'Rücklastschrift');$('#lret').disabled=true;$('#lres').innerHTML='Zurückgegeben: Eine erlaubte Lastschrift kannst du innerhalb von <b>8 Wochen</b> ohne Grund zurückgeben, eine nicht erlaubte bis zu 13 Monate. <b>Aber:</b> Den Beitrag schuldest du weiterhin aus dem Vertrag – das Studio kann Rücklastschriftgebühren verlangen.'});
+/* ---------- Dauerauftrag ---------- */
+let dA=0;
+$('#dset').addEventListener('click',()=>{dA=+$('#dbetrag').value;$('#dres').innerHTML=`Dauerauftrag: <b>${eur(dA)}</b> jeweils am 1. des Monats an „Sparkonto“. Ausgelöst von dir, ausgeführt von der Bank.`;$('#drun').disabled=false});
+$('#drun').addEventListener('click',()=>{book('Dauerauftrag Sparrate',-dA,'Dauerauftrag');$('#dres').innerHTML+=`<br>✓ ${eur(dA)} umgebucht.`});
+/* ---------- Echtzeit ---------- */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
+function lev(a,b){const m=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+function vop(input,real){const a=norm(input),b=norm(real);if(!a)return'leer';if(a===b)return'ok';if(lev(a,b)<=2)return'nah';return'nein'}
+$('#rtgo').addEventListener('click',()=>{const r=vop($('#rtname').value,'Tim Becker');let h='';
+ if(r==='ok'){book('Tim Becker Kino',-12,'Echtzeitüberweisung');h='<b class="okc">Name stimmt überein.</b> TAN bestätigt – in wenigen Sekunden ist das Geld bei Tim.'}
+ else if(r==='nah')h=`<b class="warnc">Name stimmt nahezu überein.</b> Die Bank zeigt dir den richtigen Namen: „Tim Becker“. Korrigiere und sende erneut.`;
+ else if(r==='nein')h='<b class="badc">Name stimmt nicht überein.</b> Die Bank warnt: Wenn du trotzdem überweist, trägst du das Risiko, falls das Geld beim Falschen landet. Typischer Betrugstrick!';
+ else h='Bitte einen Namen eingeben.';$('#rtres').innerHTML=h});
+/* ---------- Überweisungsträger ---------- */
+const U={emp:'Schullandheim Alpenblick',iban:'DE10999999990004711815',ibanOwn:'DE39999999990012345678',betrag:189,re:'SLH20270315'};
+function ibanOK(s){s=s.replace(/\s/g,'').toUpperCase();if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(s))return false;const r=(s.slice(4)+s.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);let m=0;for(const ch of r)m=(m*10+ +ch)%97;return m===1}
+const F=id=>$('#f_'+id);
+function parseBetrag(s){s=s.trim().replace(/\s|€/g,'');if(!/^\d{1,3}(\.?\d{3})*(,\d{1,2})?$|^\d+(,\d{1,2})?$/.test(s))return NaN;return +s.replace(/\./g,'').replace(',','.')}
+function parseDat(s){const m=s.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/);if(!m)return null;let y=+m[3];if(y<100)y+=2000;const d=new Date(y,m[2]-1,+m[1]);return d.getMonth()===m[2]-1?d:null}
+let uDone=false;
+$('#uform').addEventListener('submit',e=>{e.preventDefault();const out=[];const mark=(id,ok)=>{F(id).classList.toggle('bad',!ok);F(id).classList.toggle('good',ok)};
+ const emp=F('emp').value, v=vop(emp,U.emp);mark('emp',v==='ok');
+ out.push(v==='ok'?['ok','Empfänger korrekt.']:v==='nah'?['warn','Empfängername fast richtig – prüfe die Schreibweise genau (Rechnung!).']:['bad','Empfänger fehlt oder stimmt nicht mit der Rechnung überein. Der Name muss zum Kontoinhaber passen.']);
+ const ib=F('iban').value.replace(/\s/g,'').toUpperCase();const ibv=ibanOK(ib);mark('iban',ibv&&ib===U.iban);
+ out.push(!ib?['bad','IBAN des Empfängers fehlt.']:!ibv?['bad','Diese IBAN ist ungültig – die Prüfziffer (Stellen 3–4) passt nicht. Meist ein Zahlendreher: so erkennt die Bank Tippfehler!']:ib!==U.iban?(ib===U.ibanOwn?['bad','Das ist deine eigene IBAN – du würdest Geld an dich selbst überweisen.']:['bad','Gültige IBAN, aber nicht die von der Rechnung. Das Geld ginge an jemand anderen!']):['ok','IBAN des Empfängers korrekt (gültige Prüfziffer).']);
+ const bic=F('bic').value.trim().toUpperCase();F('bic').classList.remove('bad','good');
+ out.push(!bic?['ok','BIC leer gelassen – im SEPA-Raum ist das erlaubt.']:bic==='MUSTDEM1XXX'||bic==='MUSTDEM1'?['ok','BIC korrekt (wäre aber nicht nötig).']:['warn','BIC stimmt nicht mit der Rechnung überein. Lass ihn lieber leer.']);
+ const b=parseBetrag(F('betrag').value);mark('betrag',b===U.betrag);
+ out.push(isNaN(b)?['bad','Betrag fehlt oder ist falsch geschrieben (Beispiel: 189,00).']:b!==U.betrag?['bad',`Betrag ${eur(b)} – laut Rechnung sind 189,00 € zu zahlen.`]:['ok','Betrag korrekt.']);
+ const vz=(F('vz1').value+' '+F('vz2').value);const hasRe=vz.toUpperCase().replace(/[^A-Z0-9]/g,'').includes(U.re);const hasName=norm(vz).replace(/slh\d+/,'').length>=5;
+ mark('vz1',hasRe);out.push(!hasRe?['bad','Verwendungszweck: Die Rechnungsnummer SLH-2027-0315 fehlt – sonst kann das Schullandheim die Zahlung nicht zuordnen.']:hasName?['ok','Verwendungszweck mit Rechnungsnummer und Name.']:['warn','Rechnungsnummer ist da – ergänze noch den Namen der Schülerin / des Schülers.']);
+ const kin=F('kin').value.trim();mark('kin',kin.length>=3);out.push(kin.length>=3?['ok','Kontoinhaber angegeben.']:['bad','Kontoinhaber (dein Name, ggf. Ort) fehlt.']);
+ const ib2=F('iban2').value.replace(/\s/g,'').toUpperCase();mark('iban2',ib2===U.ibanOwn);out.push(ib2===U.ibanOwn?['ok','Eigene IBAN korrekt.']:!ib2?['bad','Deine eigene IBAN fehlt (siehe Bankkarte).']:['bad','Deine eigene IBAN stimmt nicht – steht auf deiner Bankkarte.']);
+ const dt=parseDat(F('dat').value);mark('dat',!!dt);out.push(dt?['ok','Datum eingetragen.']:['bad','Datum fehlt oder hat nicht das Format TT.MM.JJJJ.']);
+ const sg=F('sig').value.trim();mark('sig',sg.length>=2);out.push(sg.length>=2?['ok','Unterschrieben – ohne Unterschrift führt die Bank einen Papierauftrag nicht aus.']:['bad','Unterschrift fehlt! Ohne Unterschrift wird der Beleg nicht ausgeführt.']);
+ const nBad=out.filter(o=>o[0]==='bad').length;const ico={ok:'✓',warn:'!',bad:'✗'},cls={ok:'okc',warn:'warnc',bad:'badc'};
+ let h=`<h3 style="margin-top:14px">${nBad?`Noch ${nBad} Fehler – die Bank würde nachfragen oder falsch buchen.`:'Alles richtig ausgefüllt!'}</h3><ul class="res">${out.map(o=>`<li class="${cls[o[0]]}"><b>${ico[o[0]]}</b> <span style="color:var(--ink)">${o[1]}</span></li>`).join('')}</ul>`;
+ if(!nBad){const vr={ok:'Name stimmt überein',nah:'Name stimmt nahezu überein'}[v];h+=`<div class="vop"><b>Empfängerüberprüfung am Bankschalter:</b> „${vr}“. Die Bankmitarbeiterin erfasst deinen Beleg. Wirfst du ihn nur in den Briefkasten der Bank, gibt es diese Prüfung nicht.<br><b>Kosten:</b> Viele Banken berechnen für Papierüberweisungen ein Entgelt (siehe Preisverzeichnis) – online ist die Überweisung meist kostenlos.</div>`;
+  if(!uDone){uDone=true;book('Schullandheim Alpenblick SLH-2027-0315',-189,'Überweisung')}}
+ $('#ures').innerHTML=h});
+$('#ureset').addEventListener('click',()=>{$('#uform').reset();$$('#uform .boxes').forEach(i=>i.classList.remove('bad','good'));$('#ures').innerHTML='';uDone=false});
+$('#uhelp').addEventListener('click',()=>{const b=$('#uhelpbox');b.hidden=!b.hidden;b.innerHTML='<b>Tipps:</b> Empfänger = genau der Kontoinhaber von der Rechnung. IBAN abschreiben und Ziffer für Ziffer vergleichen (22 Stellen in Deutschland). Betrag mit Komma: 189,00. Verwendungszweck: Rechnungsnummer + dein Name. Oben steht der Empfänger, unten stehst du (Kontoinhaber). Datum und Unterschrift nicht vergessen!'});
+/* ---------- Kontoauszug-Check ---------- */
+const KA=[
+ {d:'01.11.',t:'Eltern – Taschengeld November',a:'Dauerauftrag (Gutschrift)',b:40,f:false,w:'Erwartete Gutschrift.'},
+ {d:'03.11.',t:'Mobilfunk Blitz GmbH – Rechnung Okt.',a:'Lastschrift',b:-9.99,f:false,w:'Normaler Handytarif per Lastschrift.'},
+ {d:'05.11.',t:'Musikstreaming – Abo Student',a:'Lastschrift',b:-5.99,f:false,w:'Bekanntes Abo.'},
+ {d:'05.11.',t:'Musikstreaming – Abo Student',a:'Lastschrift',b:-5.99,f:true,w:'Doppelte Abbuchung am selben Tag – beim Anbieter reklamieren oder die Lastschrift binnen 8 Wochen zurückgeben.'},
+ {d:'08.11.',t:'Bäckerei am Stadtplatz, Burghausen',a:'Girocard kontaktlos',b:-3.4,f:false,w:'Eigener Einkauf.'},
+ {d:'12.11.',t:'Verkehrsverbund D-Ticket Abo 11/26',a:'Lastschrift',b:-63,f:true,w:'Sam hat kein Deutschlandticket bestellt! Typisch für Betrug mit gestohlener IBAN: Lastschrift zurückgeben (nicht autorisiert: bis 13 Monate), Bank informieren, Anzeige erstatten.'},
+ {d:'15.11.',t:'GAMESHOP*VBUCKS 0049…',a:'Kartenzahlung online',b:-49.99,f:true,w:'Unbekannte Online-Zahlung – Karte sofort sperren (116 116) und bei der Bank Rückbuchung verlangen. Prüfen: Hat jemand im Haushalt die Kartendaten benutzt?'},
+ {d:'20.11.',t:'Tim Becker – Kino',a:'Echtzeitüberweisung (Gutschrift)',b:12,f:false,w:'Freund hat Geld zurückgezahlt.'},
+ {d:'28.11.',t:'Kontoführung Jugendkonto',a:'Entgelt',b:0,f:false,w:'Jugendkonto kostenlos – in Ordnung.'}
+];
+function drawKA(){$('#katab tbody').innerHTML=KA.map((k,i)=>`<tr data-i="${i}"><td><input type="checkbox" aria-label="Buchung ${i+1} klären"></td><td>${k.d}</td><td>${k.t}<div class="why" hidden></div></td><td>${k.a}</td><td class="b ${k.b<0?'neg':'pos'}">${(k.b>0?'+':'')+eur(k.b)}</td></tr>`).join('');$('#kares').hidden=true}
+drawKA();
+$('#kacheck').addEventListener('click',()=>{let r=0,fp=0,miss=0;$$('#katab tbody tr').forEach(tr=>{const k=KA[tr.dataset.i],c=tr.querySelector('input').checked;tr.classList.remove('right','wrong');const ok=c===k.f;tr.classList.add(ok?'right':'wrong');if(ok&&k.f)r++;if(c&&!k.f)fp++;if(!c&&k.f)miss++;const w=tr.querySelector('.why');w.hidden=!(k.f||c);w.textContent=k.w});
+ $('#kares').hidden=false;$('#kares').innerHTML=`<b>${r} von 3</b> auffälligen Buchungen gefunden${fp?`, ${fp} unbedenkliche zu viel angekreuzt`:''}. ${miss?'Schau dir die rot markierten Zeilen noch einmal an.':'Stark!'}<br><b>Merke:</b> Bei Lastschrift und Karte wird abgebucht, ohne dass du jedes Mal zustimmst. Wer bargeldlos zahlt, muss den Kontoauszug regelmäßig (am besten wöchentlich in der App) kontrollieren – Fristen: 8 Wochen für die Rückgabe erlaubter Lastschriften, 13 Monate für nicht autorisierte Zahlungen.`});
+$('#kareset').addEventListener('click',drawKA);
+/* ---------- Matrix ---------- */
+const MS=[['Selbst gewichten',[3,3,3,3,3,3,3,3]],['Online-Shopping bei unbekanntem Shop',[5,3,2,3,3,2,3,5]],['Kleiner Einkauf in der Mensa',[2,4,5,5,2,4,3,0]],['Urlaub im Ausland',[4,3,3,4,2,5,2,3]],['Monatlicher Handyvertrag',[3,4,1,5,2,3,4,1]],['Gebrauchtes Fahrrad bei Abholung kaufen',[5,4,4,3,3,3,3,1]]];
+let W=[...MS[0][1]];
+$('#mxsit').innerHTML=MS.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
+function drawSl(){$('#sliders').innerHTML=K.map((k,i)=>`<div class="sl"><label for="w${i}">${k}</label><input type="range" id="w${i}" min="0" max="5" step="1" value="${W[i]}" data-i="${i}"><span class="mono" id="wv${i}">${W[i]}</span></div>`).join('')}
+function drawRank(){const max=W.reduce((a,b)=>a+b,0)*5||1;const res=Z.filter(z=>z.id!=='deur').map(z=>({n:z.n,p:Math.round(z.r.reduce((s,v,i)=>s+v*W[i],0)/max*100)})).sort((a,b)=>b.p-a.p);
+ $('#rank').innerHTML=res.slice(0,8).map(x=>`<div class="r"><span>${x.n}</span><span class="bar"><b style="width:${x.p}%"></b></span><span class="v">${x.p} %</span></div>`).join('');
+ $('#mxnote').textContent=`Platz 1: ${res[0].n}. Passt das zu deinem Bauchgefühl? Wenn nicht: Welches Kriterium hast du zu stark oder zu schwach gewichtet? (Digitaler Euro ist nicht enthalten, weil es ihn noch nicht gibt.)`}
+$('#mxsit').addEventListener('change',e=>{W=[...MS[e.target.value][1]];drawSl();drawRank()});
+$('#sliders').addEventListener('input',e=>{const i=e.target.dataset.i;if(i===undefined)return;W[i]=+e.target.value;$('#wv'+i).textContent=W[i];drawRank()});
+drawSl();drawRank();
+/* ---------- Quiz ---------- */
+const Q=[
+ ['Wer löst bei einer SEPA-Lastschrift die Zahlung aus?',['Der Zahler','Der Zahlungsempfänger','Die Bundesbank'],1,'Der Empfänger zieht den Betrag ein – du hast ihm vorher mit dem Mandat erlaubt, dies zu tun.'],
+ ['Wie lange kannst du eine erlaubte (autorisierte) Lastschrift ohne Begründung zurückgeben?',['14 Tage','8 Wochen','13 Monate'],1,'8 Wochen ab Belastung. Bei einer nicht erlaubten Lastschrift sind es bis zu 13 Monate.'],
+ ['Wofür eignet sich ein Dauerauftrag am besten?',['Stromrechnung mit wechselnden Beträgen','Monatliche Sparrate von 25 €','Einmaliger Online-Kauf'],1,'Dauerauftrag = regelmäßig, gleicher Betrag, fester Termin. Wechselnde Beträge laufen eher per Lastschrift.'],
+ ['Was prüft die Bank seit Oktober 2025 vor einer Überweisung zusätzlich?',['Ob Name und IBAN des Empfängers zusammenpassen','Ob der Empfänger vertrauenswürdig ist','Ob du genug Geld für den Rest des Monats hast'],0,'Die Empfängerüberprüfung gleicht Name und IBAN ab. Ob der Empfänger seriös ist, musst du weiterhin selbst beurteilen.'],
+ ['Welche Zahlungsart ist für dich als Käufer bei einem unbekannten Online-Shop am sichersten?',['Vorkasse','Kauf auf Rechnung','Echtzeitüberweisung'],1,'Auf Rechnung zahlst du erst, wenn die Ware da ist und passt.'],
+ ['Wie häufig wurde in Deutschland 2025 laut Bundesbank noch bar bezahlt (Anteil an allen Zahlungen)?',['etwa 25 %','etwa 45 %','etwa 75 %'],1,'45 % – erstmals wurde mehr als die Hälfte der Zahlungen bargeldlos getätigt. Mobile Verfahren kamen auf 10 %.'],
+ ['Was gilt seit 20. November 2026 für „Buy now, pay later“?',['Es ist verboten','Anbieter müssen vorher die Kreditwürdigkeit prüfen','Es ist nur noch ab 25 erlaubt'],1,'Die neue EU-Verbraucherkreditrichtlinie stuft BNPL als Kredit ein – mit Kreditwürdigkeitsprüfung.'],
+ ['Warum ist eine Echtzeitüberweisung bei Betrug besonders gefährlich?',['Sie ist teurer','Das Geld ist in Sekunden weg und kaum zurückzuholen','Sie funktioniert nur am Wochenende'],1,'Innerhalb von 10 Sekunden ist das Geld beim Empfänger – Betrüger nutzen das aus.'],
+ ['Der digitale Euro …',['ist seit 2025 in Gebrauch','soll Bargeld abschaffen','könnte frühestens 2029 ausgegeben werden – wenn das EU-Gesetz beschlossen wird'],2,'Die EZB will 2029 bereit sein. Er soll Bargeld ergänzen, nicht ersetzen.']
+];
+let qi=0,score=0,answered=false;
+function drawQ(){if(qi>=Q.length){$('#qz').innerHTML=`<div class="prog"><b style="width:100%"></b></div><h3>${score} von ${Q.length} richtig</h3><p>${score>=8?'Ausgezeichnet – du kennst dich im Zahlungsverkehr aus.':score>=5?'Gut! Schau dir die Stationen zu den Fragen, die nicht geklappt haben, noch einmal an.':'Geh die Stationen 2 bis 5 noch einmal durch und probiere es erneut.'}</p><button class="btn" id="qre">Nochmal</button>`;return}
+ const [q,a]=Q[qi];answered=false;$('#qz').innerHTML=`<div class="prog"><b style="width:${qi/Q.length*100}%"></b></div><div class="note">Frage ${qi+1} von ${Q.length}</div><div class="q">${q}</div>${a.map((x,i)=>`<button class="a" data-i="${i}">${x}</button>`).join('')}<div id="qfb"></div>`}
+$('#qz').addEventListener('click',e=>{if(e.target.id==='qre'){qi=0;score=0;drawQ();return}if(e.target.id==='qnext'){qi++;drawQ();return}
+ const b=e.target.closest('.a');if(!b||answered)return;answered=true;const [,,c,w]=Q[qi];const i=+b.dataset.i;if(i===c)score++;
+ $$('#qz .a').forEach((x,j)=>{if(j===c)x.classList.add('r');else if(j===i)x.classList.add('w')});
+ $('#qfb').innerHTML=`<p class="fb">${i===c?'<b>Richtig.</b> ':'<b>Nicht ganz.</b> '}${w}</p><button class="btn" id="qnext">${qi+1<Q.length?'Weiter':'Auswertung'}</button>`});
+drawQ();
+/* ---------- Nav-Hervorhebung ---------- */
+const links=$$('#navrow a');const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+en.target.id))}})},{rootMargin:'-40% 0px -55% 0px'});
+$$('section.band').forEach(s=>io.observe(s));
+}
+</script>
+</body>
+</html>
